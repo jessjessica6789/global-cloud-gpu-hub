@@ -1148,3 +1148,22 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# GOOGLE SEARCH CONSOLE VERIFICATION PATCH
+from pathlib import Path as _GPath
+import re as _gre
+
+_index = _GPath("dist/index.html")
+if _index.exists():
+    _html = _index.read_text(encoding="utf-8")
+    _tag = '<meta name="google-site-verification" content="bNEd929pKWnv3eiyLRpK56n4W0SSEIggL_geAzB2jk4" />'
+    _pattern = r'<meta\s+name=["\']google-site-verification["\'][^>]*>'
+    if _gre.search(_pattern, _html, _gre.I):
+        _html = _gre.sub(_pattern, _tag, _html, count=1, flags=_gre.I)
+    else:
+        _html = _gre.sub(r'(<head\b[^>]*>)', r'\1\n    ' + _tag, _html, count=1, flags=_gre.I)
+    _index.write_text(_html, encoding="utf-8")
+    print("Google verification tag added.")
+else:
+    raise SystemExit("ERROR: dist/index.html not found")
